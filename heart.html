@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Color My Heart ❤️</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:#fff0f6;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:"Segoe UI",sans-serif;
+  overflow:hidden;
+}
+
+/* ================= HEART ================= */
+
+#heart-wrapper{
+  position:relative;
+  width:220px;
+  height:200px;
+  perspective:1000px;
+  margin-bottom:30px;
+}
+
+/* two flip halves */
+.heart-half{
+  position:absolute;
+  top:0;
+  width:110px;
+  height:200px;
+  transform-style:preserve-3d;
+  transition:transform 1s ease;
+  overflow:hidden;
+}
+
+.left{
+  left:0;
+  transform-origin:right center;
+}
+
+.right{
+  right:0;
+  transform-origin:left center;
+}
+
+/* SVG inside halves */
+.heart-half svg{
+  width:220px;
+  height:200px;
+  fill:#ffd6e3;
+}
+
+/* align svg halves */
+.left svg{ transform:translateX(0); }
+.right svg{ transform:translateX(-110px); }
+
+/* OPEN FLIP */
+.open .left{
+  transform:rotateY(-160deg);
+}
+.open .right{
+  transform:rotateY(160deg);
+}
+
+/* ================= TEXT ================= */
+
+#msg{
+  font-weight:bold;
+  color:hotpink;
+  margin-bottom:15px;
+}
+
+/* ================= PALETTE ================= */
+
+#palette{
+  position:absolute;
+  left:50%;
+  top:65%;
+  transform:translate(-50%, -50%);
+  background:#fff;
+  padding:12px 18px;
+  border-radius:20px;
+  box-shadow:0 0 20px rgba(0,0,0,0.15);
+  display:flex;
+  gap:12px;
+  cursor:grab;
+  z-index:5;
+}
+
+.color{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+}
+
+.pink{background:#ffb6c1;}
+.purple{background:#cdb4db;}
+.blue{background:#bde0fe;}
+.green{background:#caffbf;}
+
+/* ================= SECRET RED ================= */
+
+#red-wrap{
+  margin-top:12px;
+  text-align:center;
+  opacity:0;
+  transition:opacity 0.4s ease;
+}
+
+#red{
+  width:32px;
+  height:32px;
+  background:red;
+  border-radius:50%;
+  margin:auto;
+  cursor:pointer;
+}
+
+/* ================= BUTTON ================= */
+
+#nextBtn{
+  margin-top:10px;
+  padding:10px 30px;
+  background:hotpink;
+  color:#fff;
+  border-radius:30px;
+  cursor:pointer;
+  display:inline-block;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEART -->
+<div id="heart-wrapper">
+  <div class="heart-half left">
+    <svg viewBox="0 0 220 200">
+      <path d="M110 190
+               L20 100
+               A50 50 0 0 1 110 40
+               A50 50 0 0 1 200 100 Z"/>
+    </svg>
+  </div>
+
+  <div class="heart-half right">
+    <svg viewBox="0 0 220 200">
+      <path d="M110 190
+               L20 100
+               A50 50 0 0 1 110 40
+               A50 50 0 0 1 200 100 Z"/>
+    </svg>
+  </div>
+</div>
+
+<div id="msg">Color my heart 🥺</div>
+
+<!-- PALETTE -->
+<div id="palette">
+  <div class="color pink"></div>
+  <div class="color purple"></div>
+  <div class="color blue"></div>
+  <div class="color green"></div>
+</div>
+
+<!-- SECRET RED -->
+<div id="red-wrap">
+  <div id="red"></div>
+  <div style="font-size:14px;color:red;">specially for you ❤️</div>
+</div>
+
+<script>
+const palette = document.getElementById("palette");
+const redWrap = document.getElementById("red-wrap");
+const heart = document.getElementById("heart-wrapper");
+const msg = document.getElementById("msg");
+
+/* ========== DRAG PALETTE (MOUSE + TOUCH) ========== */
+
+let dragging=false, offsetX=0, offsetY=0;
+
+function startDrag(e){
+  dragging=true;
+  palette.style.transform="none"; // IMPORTANT
+  const evt = e.touches ? e.touches[0] : e;
+  offsetX = evt.clientX - palette.offsetLeft;
+  offsetY = evt.clientY - palette.offsetTop;
+}
+
+function drag(e){
+  if(!dragging) return;
+  const evt = e.touches ? e.touches[0] : e;
+  palette.style.left = evt.clientX - offsetX + "px";
+  palette.style.top  = evt.clientY - offsetY + "px";
+  redWrap.style.opacity = 1; // reveal red
+}
+
+function stopDrag(){
+  dragging=false;
+}
+
+palette.addEventListener("mousedown", startDrag);
+palette.addEventListener("touchstart", startDrag);
+
+document.addEventListener("mousemove", drag);
+document.addEventListener("touchmove", drag);
+
+document.addEventListener("mouseup", stopDrag);
+document.addEventListener("touchend", stopDrag);
+
+/* WRONG COLORS */
+document.querySelectorAll(".color").forEach(c=>{
+  c.onclick = ()=> msg.innerText = "nahh try again 😭";
+});
+
+/* CORRECT RED */
+document.getElementById("red").onclick = ()=>{
+  document.querySelectorAll("svg").forEach(svg=>{
+    svg.style.fill="red";
+  });
+
+  heart.classList.add("open");
+  msg.innerHTML = "Good boy 😭<br>";
+
+  const btn=document.createElement("div");
+  btn.id="nextBtn";
+  btn.innerText="CLICK 💌";
+  btn.onclick=()=>window.location.href="letter.html";
+  msg.appendChild(btn);
+};
+</script>
+
+</body>
+</html>
